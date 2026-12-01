@@ -6,11 +6,11 @@ the child tries to open one.
 
 | Part | Folder | Status |
 | --- | --- | --- |
-| Backend API (NestJS + PostgreSQL) | [`backend/`](backend/README.md) | MVP built and tested |
-| Parent app (Flutter) | `parent_app/` | next |
-| Child app, Android (Kotlin, VpnService) | `child_android/` | next |
+| Backend API (NestJS + PostgreSQL) | [`backend/`](backend/README.md) | Built and tested |
+| Parent app (Flutter) | [`parent_app/`](parent_app/README.md) | Written; first build in Flutter |
+| Child app, Android (Kotlin) | [`child_android/`](child_android/README.md) | Written; core logic tested, first build in Android Studio |
 | Child app, iOS (Screen Time API) | `child_ios/` | after Apple approves the Family Controls entitlement |
-| Admin panel (web) | `admin/` | later |
+| Admin panel (React) | [`admin/`](admin/README.md) | Built and tested |
 
 ## Quick start
 
