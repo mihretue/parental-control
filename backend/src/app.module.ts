@@ -1,0 +1,87 @@
+import { Global, Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtModule } from '@nestjs/jwt';
+import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminController } from './admin/admin.controller';
+import { AlertsController } from './alerts/alerts.controller';
+import { AlertsService } from './alerts/alerts.service';
+import { AuthController } from './auth/auth.controller';
+import { AuthService } from './auth/auth.service';
+import { DeviceAuthGuard, ParentAuthGuard, RolesGuard } from './auth/guards';
+import { BillingController } from './billing/billing.controller';
+import { BillingService } from './billing/billing.service';
+import { BlocklistsService } from './blocklists/blocklists.service';
+import { ChildrenController } from './children/children.controller';
+import { ChildrenService } from './children/children.service';
+import { CommandsService } from './commands/commands.service';
+import { CleanupService } from './common/cleanup.service';
+import { HealthController } from './common/health.controller';
+import configuration from './config/configuration';
+import { dataSourceOptions } from './database/data-source';
+import { ENTITIES } from './database/entities';
+import { DeviceApiController } from './device-api/device-api.controller';
+import { DeviceApiService } from './device-api/device-api.service';
+import { FamiliesController } from './families/families.controller';
+import { FamilyAccessService } from './families/family-access.service';
+import { LogOtpSender, OTP_SENDER } from './notifications/otp-sender';
+import { PushService } from './notifications/push.service';
+import { RequestsController } from './requests/requests.controller';
+import { RequestsService } from './requests/requests.service';
+import { RulesService } from './rules/rules.service';
+
+/** Repositories and JWT available to every provider and guard. */
+@Global()
+@Module({
+  imports: [TypeOrmModule.forFeature(ENTITIES), JwtModule.register({})],
+  exports: [TypeOrmModule, JwtModule],
+})
+class CoreModule {}
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
+    TypeOrmModule.forRootAsync({
+      useFactory: () => ({ ...dataSourceOptions(), migrationsRun: process.env.NODE_ENV !== 'test' }),
+    }),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 300 }],
+      skipIf: () => process.env.NODE_ENV === 'test',
+    }),
+    ScheduleModule.forRoot(),
+    CoreModule,
+  ],
+  controllers: [
+    HealthController,
+    AuthController,
+    FamiliesController,
+    ChildrenController,
+    AlertsController,
+    RequestsController,
+    BillingController,
+    DeviceApiController,
+    AdminController,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: OTP_SENDER, useClass: LogOtpSender },
+    ParentAuthGuard,
+    DeviceAuthGuard,
+    RolesGuard,
+    AuthService,
+    FamilyAccessService,
+    PushService,
+    CommandsService,
+    RulesService,
+    AlertsService,
+    ChildrenService,
+    RequestsService,
+    BlocklistsService,
+    BillingService,
+    DeviceApiService,
+    CleanupService,
+  ],
+})
+export class AppModule {}

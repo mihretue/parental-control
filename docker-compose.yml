@@ -1,0 +1,30 @@
+# Local stack: PostgreSQL + API.  docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: guardian
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      NODE_ENV: development
+      DB_HOST: db
+      DB_NAME: guardian
+      JWT_SECRET: dev-parent-secret
+      DEVICE_JWT_SECRET: dev-device-secret
+      OTP_EXPOSE: "true"
+    ports: ["3000:3000"]
+
+volumes:
+  pgdata:
