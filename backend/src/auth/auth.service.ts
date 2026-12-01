@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -56,7 +57,11 @@ export class AuthService {
     await this.otps.save(
       this.otps.create({ target, codeHash: await bcrypt.hash(code, 8), expiresAt: new Date(Date.now() + ttl * 1000) }),
     );
-    await this.sender.send(target, code, input.language ?? Language.Amharic);
+    try {
+      await this.sender.send(target, code, input.language ?? Language.Amharic);
+    } catch {
+      throw new ServiceUnavailableException('Could not send the code. Try again shortly.');
+    }
     return {
       sent: true,
       expiresInSeconds: ttl,

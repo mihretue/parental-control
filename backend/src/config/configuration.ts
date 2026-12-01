@@ -36,6 +36,27 @@ export interface AppConfig {
   firebase: {
     credentialsJson?: string;
   };
+  sms: {
+    /** "afromessage" or empty (log only). */
+    provider?: string;
+    afroToken?: string;
+    afroIdentifierId?: string;
+    afroSenderName?: string;
+  };
+  chapa: {
+    secretKey?: string;
+    /** Secret set in the Chapa dashboard for webhook signatures. */
+    webhookSecret?: string;
+    baseUrl: string;
+  };
+  /** Public base URL of this API, used in payment callbacks. */
+  publicApiUrl: string;
+  /** Where Chapa sends the parent after paying (web page or app deep link). */
+  paymentReturnUrl: string;
+  prices: {
+    monthlyEtb: number;
+    yearlyEtb: number;
+  };
   defaultTimezone: string;
 }
 
@@ -85,6 +106,23 @@ export default (): AppConfig => {
     },
     firebase: {
       credentialsJson: process.env.FIREBASE_CREDENTIALS_JSON,
+    },
+    sms: {
+      provider: process.env.SMS_PROVIDER,
+      afroToken: process.env.AFROMESSAGE_TOKEN,
+      afroIdentifierId: process.env.AFROMESSAGE_IDENTIFIER_ID,
+      afroSenderName: process.env.AFROMESSAGE_SENDER_NAME,
+    },
+    chapa: {
+      secretKey: process.env.CHAPA_SECRET_KEY,
+      webhookSecret: process.env.CHAPA_WEBHOOK_SECRET,
+      baseUrl: process.env.CHAPA_BASE_URL ?? 'https://api.chapa.co/v1',
+    },
+    publicApiUrl: (process.env.PUBLIC_API_URL ?? 'http://localhost:3000').replace(/\/$/, ''),
+    paymentReturnUrl: process.env.PAYMENT_RETURN_URL ?? 'http://localhost:3000/health',
+    prices: {
+      monthlyEtb: parseInt(process.env.PRICE_MONTHLY_ETB ?? '150', 10),
+      yearlyEtb: parseInt(process.env.PRICE_YEARLY_ETB ?? '1500', 10),
     },
     defaultTimezone: process.env.DEFAULT_TIMEZONE ?? 'Africa/Addis_Ababa',
   };

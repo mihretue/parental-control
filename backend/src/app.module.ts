@@ -13,6 +13,8 @@ import { AuthService } from './auth/auth.service';
 import { DeviceAuthGuard, ParentAuthGuard, RolesGuard } from './auth/guards';
 import { BillingController } from './billing/billing.controller';
 import { BillingService } from './billing/billing.service';
+import { ChapaClient } from './billing/chapa.client';
+import { PaymentsService } from './billing/payments.service';
 import { BlocklistsService } from './blocklists/blocklists.service';
 import { ChildrenController } from './children/children.controller';
 import { ChildrenService } from './children/children.service';
@@ -26,7 +28,8 @@ import { DeviceApiController } from './device-api/device-api.controller';
 import { DeviceApiService } from './device-api/device-api.service';
 import { FamiliesController } from './families/families.controller';
 import { FamilyAccessService } from './families/family-access.service';
-import { LogOtpSender, OTP_SENDER } from './notifications/otp-sender';
+import { MembersController } from './families/members.controller';
+import { otpSenderProvider } from './notifications/otp-sender';
 import { PushService } from './notifications/push.service';
 import { RequestsController } from './requests/requests.controller';
 import { RequestsService } from './requests/requests.service';
@@ -57,6 +60,7 @@ class CoreModule {}
     HealthController,
     AuthController,
     FamiliesController,
+    MembersController,
     ChildrenController,
     AlertsController,
     RequestsController,
@@ -66,7 +70,7 @@ class CoreModule {}
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
-    { provide: OTP_SENDER, useClass: LogOtpSender },
+    otpSenderProvider,
     ParentAuthGuard,
     DeviceAuthGuard,
     RolesGuard,
@@ -80,6 +84,8 @@ class CoreModule {}
     RequestsService,
     BlocklistsService,
     BillingService,
+    ChapaClient,
+    PaymentsService,
     DeviceApiService,
     CleanupService,
   ],

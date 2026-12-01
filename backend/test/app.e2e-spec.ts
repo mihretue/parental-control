@@ -7,10 +7,15 @@ process.env.DB_NAME = process.env.DB_NAME ?? 'guardian_test';
 process.env.REVENUECAT_WEBHOOK_SECRET = 'rc-test-secret';
 process.env.OTP_EXPOSE = 'true';
 process.env.OTP_RESEND_COOLDOWN_SECONDS = '0';
+process.env.CHAPA_SECRET_KEY = 'CHASECK_TEST-x';
+process.env.CHAPA_WEBHOOK_SECRET = 'chapa-webhook-secret';
+process.env.PRICE_MONTHLY_ETB = '150';
 
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { createHmac } from 'crypto';
 import request from 'supertest';
+import { ChapaClient } from '../src/billing/chapa.client';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { User, UserRole } from '../src/database/entities';
@@ -38,7 +43,7 @@ describe('Parental control API (e2e)', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication({ rawBody: true });
     configureApp(app);
     await app.init();
     db = app.get(DataSource);
@@ -465,6 +470,119 @@ describe('Parental control API (e2e)', () => {
     expect(res.body.rules.schedules).toHaveLength(2);
     expect(res.body.effective.schedules.map((s: { id: string }) => s.id)).toEqual(['bed']);
     expect(res.body.effective.web.blockedCategories).toEqual(['adult', 'gambling']);
+  });
+
+  it('sells Premium on the web through Chapa and grants it once', async () => {
+    const chapa = app.get(ChapaClient);
+    const init = jest
+      .spyOn(chapa, 'initialize')
+      .mockResolvedValue({ checkoutUrl: 'https://checkout.chapa.co/pay/abc' });
+    const verify = jest.spyOn(chapa, 'verify');
+
+    const plans = await http.get(api('/billing/plans')).expect(200);
+    expect(plans.body[0]).toMatchObject({ period: 'monthly', amount: 150, currency: 'ETB' });
+
+    const checkout = await http
+      .post(api('/billing/chapa/checkout'))
+      .set(parent())
+      .send({ period: 'monthly' })
+      .expect(201);
+    expect(checkout.body.checkoutUrl).toBe('https://checkout.chapa.co/pay/abc');
+    expect(init.mock.calls[0][0]).toMatchObject({ amount: '150.00', currency: 'ETB', phone_number: '0911223344' });
+    const txRef = checkout.body.txRef;
+
+    // Not paid yet.
+    verify.mockResolvedValue({ status: 'pending', amount: '150', currency: 'ETB', tx_ref: txRef });
+    expect(
+      (
+        await http
+          .get(api(`/billing/payments/${txRef}`))
+          .set(parent())
+          .expect(200)
+      ).body.status,
+    ).toBe('pending');
+
+    const before = new Date((await http.get(api('/family')).set(parent())).body.planExpiresAt).getTime();
+    verify.mockResolvedValue({
+      status: 'success',
+      amount: '150.00',
+      currency: 'ETB',
+      tx_ref: txRef,
+      method: 'telebirr',
+    });
+    const body = JSON.stringify({ event: 'charge.success', tx_ref: txRef, status: 'success' });
+
+    await http
+      .post(api('/billing/chapa/webhook'))
+      .set('Content-Type', 'application/json')
+      .set('x-chapa-signature', 'bad')
+      .send(body)
+      .expect(401);
+    const sig = createHmac('sha256', 'chapa-webhook-secret').update(body).digest('hex');
+    const hook = await http
+      .post(api('/billing/chapa/webhook'))
+      .set('Content-Type', 'application/json')
+      .set('x-chapa-signature', sig)
+      .send(body)
+      .expect(200);
+    expect(hook.body.status).toBe('paid');
+    // Delivered again (or the callback fires too): no second extension.
+    await http
+      .post(api('/billing/chapa/webhook'))
+      .set('Content-Type', 'application/json')
+      .set('x-chapa-signature', sig)
+      .send(body)
+      .expect(200);
+    await http.get(api('/billing/chapa/callback')).query({ trx_ref: txRef, status: 'success' }).expect(200);
+
+    const family = (await http.get(api('/family')).set(parent())).body;
+    expect(family.planSource).toBe('web');
+    // Premium had lapsed in the previous test, so the 30 days count from now.
+    expect(new Date(family.planExpiresAt).getTime() - Math.max(before, Date.now())).toBeCloseTo(30 * 86_400_000, -4);
+
+    // Underpaid → failed, no Premium.
+    const second = await http
+      .post(api('/billing/chapa/checkout'))
+      .set(parent())
+      .send({ period: 'monthly' })
+      .expect(201);
+    verify.mockResolvedValue({ status: 'success', amount: '1.00', currency: 'ETB', tx_ref: second.body.txRef });
+    expect((await http.get(api(`/billing/payments/${second.body.txRef}`)).set(parent())).body.status).toBe('failed');
+    verify.mockRestore();
+    init.mockRestore();
+  });
+
+  it('lets the owner invite a co-parent who then sees the same children', async () => {
+    const coParent = await signUp('0944000000', 'Selam');
+    const co = { Authorization: `Bearer ${coParent.accessToken}` };
+    const invite = await http.post(api('/family/invites')).set(parent()).expect(201);
+    await http.post(api('/family/invites')).set(co).expect(402); // her own family is on Free
+
+    const accepted = await http
+      .post(api('/family/invites/accept'))
+      .set(co)
+      .send({ code: invite.body.code.toLowerCase() })
+      .expect(200);
+    expect(accepted.body.role).toBe('coparent');
+    await http.post(api('/family/invites/accept')).set(co).send({ code: invite.body.code }).expect(404);
+
+    const children = await http.get(api('/children')).set(co).expect(200);
+    expect(children.body.map((c: { id: string }) => c.id)).toContain(childId);
+    await http.post(api('/family/invites')).set(co).expect(403); // only the owner invites
+    await http
+      .delete(api(`/children/${childId}`))
+      .set(co)
+      .expect(403);
+
+    const members = await http.get(api('/family/members')).set(parent()).expect(200);
+    expect(members.body.map((m: { role: string }) => m.role)).toEqual(['owner', 'coparent']);
+
+    // She leaves and gets her own empty family back.
+    await http
+      .delete(api(`/family/members/${coParent.user.id}`))
+      .set(co)
+      .expect(200);
+    expect((await http.get(api('/children')).set(co).expect(200)).body).toEqual([]);
   });
 
   it('stops working on the phone once the parent unpairs it', async () => {

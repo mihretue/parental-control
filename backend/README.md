@@ -34,7 +34,7 @@ npm run typecheck
 | Area | What it does |
 | --- | --- |
 | `auth` | Phone/email OTP sign-in for parents; the first sign-in creates the family. Parent JWT and device JWT guards. |
-| `families` | `/me`, `/family`, parent push tokens, quiet hours, timezone. |
+| `families` | `/me`, `/family`, parent push tokens, quiet hours, timezone; co-parent invites and members. |
 | `children` | Children, pairing codes, dashboard, usage reports, browsing history, blocked log, rules, lock / unlock / +time. |
 | `rules` | Per-child rules, validation, plan limits, and the **effective rules** the phone enforces. |
 | `commands` | Lock, unlock, add-time and sync commands, stored until the phone acknowledges them. |
@@ -42,7 +42,7 @@ npm run typecheck
 | `alerts` | Turns phone events into parent alerts, with grouping and quiet hours. |
 | `requests` | "More time" and "unblock" requests from the child; parent approves or denies. |
 | `blocklists` | Category domain lists (adult, gambling, …) with versions for phone downloads. |
-| `billing` | Free/Premium plans, 7-day trial, activation codes, RevenueCat webhook. |
+| `billing` | Free/Premium plans, 7-day trial, activation codes, RevenueCat webhook, Chapa web payments. |
 | `admin` | Stats, blocklist management, activation codes, manual Premium grants (admin role only). |
 
 ### Plans
@@ -113,8 +113,26 @@ npm run migration:generate -- src/database/migrations/<Name>
   `POST /api/v1/billing/revenuecat/webhook` with the Authorization header set to `REVENUECAT_WEBHOOK_SECRET`.
 - **Cleanup:** a daily job removes browsing history older than 90 days and other events and alerts older than 180 days.
 
-## Not built yet
+### Co-parents (Premium)
 
-- A real SMS / email sender for OTPs. `LogOtpSender` in `src/notifications/otp-sender.ts` is the place to plug one in.
-- Telebirr / Chapa web payments. Activation codes and manual admin grants cover local payments for now.
-- Co-parent invitations. The data model supports it (`family_members.role`), but there are no endpoints yet.
+The owner creates a code with `POST /family/invites` (valid for 7 days). The second parent signs in and sends
+`POST /family/invites/accept {code}`. Their own empty family is removed, and they then see and manage the
+same children. Only the owner can invite, delete children or remove members. A co-parent can leave with
+`DELETE /family/members/:theirUserId` and gets a new empty family.
+
+### Web payments (Chapa)
+
+`GET /billing/plans` lists the ETB prices. `POST /billing/chapa/checkout {period: monthly | yearly}` returns a
+Chapa `checkoutUrl` (telebirr, CBE Birr, M-Pesa, cards). After payment, Premium is granted by whichever
+arrives first: the webhook (`POST /billing/chapa/webhook`, signature-checked), Chapa's callback, or the app
+polling `GET /billing/payments/:txRef`. Every path re-verifies the payment with Chapa, checks the amount, and
+extends Premium only once.
+
+Use this checkout from your **website**. Inside the store apps, Apple and Google require their own billing
+(RevenueCat), and the app usually can't link to a cheaper outside price. Check the current store rules before launch.
+
+### SMS login codes
+
+Set `SMS_PROVIDER=afromessage` and the `AFROMESSAGE_*` values to send codes by SMS, in Amharic or English
+depending on the parent's language. Email codes are still only logged; add an email provider before offering
+email sign-in in production.

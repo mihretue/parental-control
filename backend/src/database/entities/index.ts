@@ -15,6 +15,8 @@ import {
 import {
   AlertType,
   AppCategory,
+  BillingPeriod,
+  PaymentStatus,
   CommandType,
   DevicePlatform,
   EventType,
@@ -422,7 +424,48 @@ export class BillingEvent {
   @CreateDateColumn() createdAt: Date;
 }
 
+/** A web payment through Chapa (telebirr, CBE Birr, cards, …). */
+@Entity('payments')
+export class Payment {
+  @PrimaryGeneratedColumn('uuid') id: string;
+
+  @ManyToOne(() => Family, { onDelete: 'CASCADE' }) family: Family;
+  @Index() @Column() familyId: string;
+
+  @Index({ unique: true }) @Column({ length: 60 }) txRef: string;
+  @Column({ type: 'enum', enum: BillingPeriod }) period: BillingPeriod;
+  @Column() days: number;
+  @Column({ type: 'numeric', precision: 10, scale: 2 }) amount: string;
+  @Column({ length: 3, default: 'ETB' }) currency: string;
+  @Column({ type: 'enum', enum: PaymentStatus, default: PaymentStatus.Pending }) status: PaymentStatus;
+  @Column({ type: 'varchar', length: 500, nullable: true }) checkoutUrl: string | null;
+  @Column({ type: 'varchar', length: 30, nullable: true }) method: string | null;
+  @Column({ type: 'timestamptz', nullable: true }) paidAt: Date | null;
+
+  @CreateDateColumn() createdAt: Date;
+  @UpdateDateColumn() updatedAt: Date;
+}
+
+/** One-time code the owner shares so a second parent can join the family. */
+@Entity('family_invites')
+export class FamilyInvite {
+  @PrimaryGeneratedColumn('uuid') id: string;
+
+  @ManyToOne(() => Family, { onDelete: 'CASCADE' }) family: Family;
+  @Column() familyId: string;
+
+  @Index({ unique: true }) @Column({ length: 12 }) code: string;
+  @Column() createdByUserId: string;
+  @Column({ type: 'timestamptz' }) expiresAt: Date;
+  @Column({ type: 'uuid', nullable: true }) acceptedByUserId: string | null;
+  @Column({ type: 'timestamptz', nullable: true }) acceptedAt: Date | null;
+
+  @CreateDateColumn() createdAt: Date;
+}
+
 export const ENTITIES = [
+  Payment,
+  FamilyInvite,
   User,
   OtpCode,
   ParentPushToken,

@@ -94,3 +94,14 @@ export enum AppCategory {
   Education = 'education',
   Other = 'other',
 }
+
+export enum PaymentStatus {
+  Pending = 'pending',
+  Paid = 'paid',
+  Failed = 'failed',
+}
+
+export enum BillingPeriod {
+  Monthly = 'monthly',
+  Yearly = 'yearly',
+}
