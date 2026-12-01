@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Family Guard</string>
+
+    <!-- Pairing -->
+    <string name="pair_title">Link this phone</string>
+    <string name="pair_hint">In the parent app, open the child\'s profile and tap "Add phone". Enter the 6-digit code shown there.</string>
+    <string name="pair_code_hint">000000</string>
+    <string name="pair_button">Link</string>
+    <string name="pair_wrong_code">That code is wrong or expired. Ask for a new one.</string>
+    <string name="pair_premium_needed">This child already has the most phones the plan allows.</string>
+    <string name="error_network">No connection to the server. Try again.</string>
+
+    <!-- Setup -->
+    <string name="setup_title">Turn on protection</string>
+    <string name="setup_hint">Do these steps with the parent. Required steps keep limits and web filtering working.</string>
+    <string name="setup_finish">Start protection</string>
+    <string name="step_open">Open</string>
+    <string name="step_done">Done</string>
+    <string name="step_required">Required</string>
+    <string name="step_recommended">Recommended</string>
+    <string name="step_vpn">Web filter</string>
+    <string name="step_vpn_desc">Blocks adult and gambling sites. Allow the VPN connection when asked.</string>
+    <string name="step_usage">Usage access</string>
+    <string name="step_usage_desc">Counts screen time per app. Turn it on for Family Guard.</string>
+    <string name="step_overlay">Display over other apps</string>
+    <string name="step_overlay_desc">Shows the "time\'s up" screen over other apps.</string>
+    <string name="step_admin">Device admin</string>
+    <string name="step_admin_desc">Stops the app from being removed without the parent knowing.</string>
+    <string name="step_notifications">Notifications</string>
+    <string name="step_notifications_desc">Shows when a site is blocked and when protection is on.</string>
+    <string name="step_battery">No battery limits</string>
+    <string name="step_battery_desc">Find Family Guard and choose "Don\'t optimize" so Android doesn\'t stop it.</string>
+    <string name="step_always_on">Always-on VPN</string>
+    <string name="step_always_on_desc">Open the VPN settings, tap the gear next to Family Guard and turn on "Always-on VPN".</string>
+    <string name="admin_disable_warning">Turning this off lets the app be removed. Your parent will be notified.</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Hi %1$s</string>
+    <string name="time_left">%1$s left today</string>
+    <string name="time_used">Used today: %1$s</string>
+    <string name="no_daily_limit">No daily limit today</string>
+    <string name="schedule_now">Now: %1$s</string>
+    <string name="schedule_none">No schedule running now</string>
+    <string name="protection_on">Web protection is on</string>
+    <string name="protection_off">Web protection is off. Open setup.</string>
+    <string name="check_setup">Check setup</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Requests -->
+    <string name="ask_more_time">Ask for more time</string>
+    <string name="ask_unblock">Ask to unblock</string>
+    <string name="ask_unblock_app">Ask your parent to unblock %1$s?</string>
+    <string name="send">Send</string>
+    <string name="cancel">Cancel</string>
+    <string name="request_sent">Sent. Your parent will get a notification.</string>
+
+    <!-- Block screen -->
+    <string name="go_home">Go to home screen</string>
+    <string name="block_locked_title">Your parent locked this phone</string>
+    <string name="block_locked_body">You can still make calls.</string>
+    <string name="block_schedule_title">%1$s time</string>
+    <string name="block_schedule_body">Apps open again when this time ends.</string>
+    <string name="block_daily_title">Time\'s up for today</string>
+    <string name="block_daily_body">Apps open again tomorrow, or when your parent gives more time.</string>
+    <string name="block_app_title">%1$s is blocked</string>
+    <string name="block_app_body">Your parent turned off this app.</string>
+    <string name="block_app_limit_title">Time\'s up for %1$s</string>
+    <string name="block_category_title">Time\'s up for %1$s apps</string>
+
+    <!-- Notifications -->
+    <string name="channel_status">Protection status</string>
+    <string name="channel_blocked">Blocked sites</string>
+    <string name="status_title">This phone is protected by a parent</string>
+    <string name="status_text">Screen time and web filtering are on.</string>
+    <string name="site_blocked_title">Site blocked</string>
+    <string name="site_blocked_text">%1$s isn\'t allowed on this phone.</string>
+</resources>

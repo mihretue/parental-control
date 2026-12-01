@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import { addDays, localDate } from '../common/time';
 import { AppCategory, Device, EventType, TamperKind, UsageRecord } from '../database/entities';
 import { RulesService } from '../rules/rules.service';
-import { HeartbeatDto, UsageReportDto } from './device-api.dto';
+import { AppsReportDto, HeartbeatDto, UsageReportDto } from './device-api.dto';
 import { EventIngestService } from './event-ingest.service';
 
 /** Device status (heartbeat) and daily app usage from the phone. */
@@ -68,5 +68,11 @@ export class DeviceApiService {
       ['deviceId', 'date', 'appId'],
     );
     return { saved: byApp.size };
+  }
+
+  /** The phone's launchable apps; replaces the previous list. */
+  async reportApps(device: Device, dto: AppsReportDto) {
+    await this.devices.update({ id: device.id }, { apps: dto.apps });
+    return { saved: dto.apps.length };
   }
 }

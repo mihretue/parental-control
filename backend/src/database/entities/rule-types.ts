@@ -24,3 +24,9 @@ export interface CategoryLimit {
   category: AppCategory;
   dailyLimitMinutes: number;
 }
+
+export interface InstalledApp {
+  appId: string;
+  label: string;
+  category: AppCategory;
+}

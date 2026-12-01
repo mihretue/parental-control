@@ -10,6 +10,7 @@ import { RequestsService } from '../requests/requests.service';
 import {
   AckCommandsDto,
   DeviceRequestDto,
+  AppsReportDto,
   EventsBatchDto,
   HeartbeatDto,
   PairDeviceDto,
@@ -70,6 +71,14 @@ export class DeviceApiController {
   @HttpCode(200)
   usage(@CurrentDevice() device: Device, @Body() dto: UsageReportDto) {
     return this.service.reportUsage(device, dto);
+  }
+
+  @ApiBearerAuth()
+  @UseGuards(DeviceAuthGuard)
+  @Post('apps')
+  @HttpCode(200)
+  apps(@CurrentDevice() device: Device, @Body() dto: AppsReportDto) {
+    return this.service.reportApps(device, dto);
   }
 
   @ApiBearerAuth()

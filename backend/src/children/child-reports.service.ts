@@ -10,6 +10,7 @@ import {
   Device,
   DeviceEvent,
   EventType,
+  InstalledApp,
   RequestStatus,
   UsageRecord,
 } from '../database/entities';
@@ -128,5 +129,13 @@ export class ChildReportsService {
       apps.set(r.appId, a);
     }
     return [...apps.values()].sort((a, b) => b.minutes - a.minutes);
+  }
+
+  /** Apps installed on the child's phones (merged), for choosing which to block or limit. */
+  async installedApps(child: Child) {
+    const devices = await this.devices.find({ where: { childId: child.id, revokedAt: IsNull() } });
+    const byId = new Map<string, InstalledApp>();
+    for (const d of devices) for (const a of d.apps) byId.set(a.appId, a);
+    return [...byId.values()].sort((a, b) => a.label.localeCompare(b.label));
   }
 }

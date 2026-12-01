@@ -109,4 +109,22 @@ describe('Usage and child requests', () => {
     expect(rules.body.rules.customAllowedDomains).toContain('bet-site.et');
     expect(rules.body.rules.customBlockedDomains).not.toContain('bet-site.et');
   });
+
+  it('lists the apps installed on the child phone for the app picker', async () => {
+    await http
+      .post(api('/device/apps'))
+      .set(device())
+      .send({
+        apps: [
+          { appId: 'org.telegram.messenger', label: 'Telegram', category: 'messaging' },
+          { appId: 'com.google.android.youtube', label: 'YouTube', category: 'video' },
+        ],
+      })
+      .expect(200);
+    const apps = await http
+      .get(api(`/children/${childId}/apps`))
+      .set(parent())
+      .expect(200);
+    expect(apps.body.map((a: { label: string }) => a.label)).toEqual(['Telegram', 'YouTube']);
+  });
 });

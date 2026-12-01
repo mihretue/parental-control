@@ -9,6 +9,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { DevicePlatform } from './enums';
+import { InstalledApp } from './rule-types';
 import { Child } from './child.entity';
 
 @Entity('devices')
@@ -28,6 +29,9 @@ export class Device {
   @Column({ default: false }) isLocked: boolean;
   /** Whether the web filter (VPN / content filter) is currently running. */
   @Column({ default: true }) filterActive: boolean;
+
+  /** Launchable apps on the phone, for the parent's app picker (Android). */
+  @Column({ type: 'jsonb', default: () => "'[]'" }) apps: InstalledApp[];
 
   @Column({ type: 'timestamptz', nullable: true }) revokedAt: Date | null;
 

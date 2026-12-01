@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No policies are used: device admin is only there so the app can't be removed silently. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

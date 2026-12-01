@@ -92,7 +92,9 @@ them in Amharic or English. `title` and `body` are an English fallback.
    - `limit_reached`: `{appId?, meta: {label}}`.
 7. **Usage:** `POST /device/usage {date, apps:[{appId, label, category, minutes}]}`. Send whole-day totals so far;
    the latest value replaces the earlier one.
-8. **Requests:** `POST /device/requests {type: more_time | unblock_app | unblock_site, minutes?, target?, note?}`.
+8. **Apps:** `POST /device/apps {apps:[{appId, label, category}]}` when the installed apps change. The parent
+   app reads them from `GET /children/:id/apps` to choose apps to block or limit.
+9. **Requests:** `POST /device/requests {type: more_time | unblock_app | unblock_site, minutes?, target?, note?}`.
 
 ## Operations
 

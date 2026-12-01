@@ -103,3 +103,17 @@ export class DeviceRequestDto {
 export class AckCommandsDto {
   @IsArray() @ArrayMaxSize(100) @IsUUID('all', { each: true }) ids: string[];
 }
+
+export class InstalledAppDto {
+  @IsString() @Length(1, 255) appId: string;
+  @IsString() @MaxLength(100) label: string;
+  @IsEnum(AppCategory) category: AppCategory;
+}
+
+export class AppsReportDto {
+  @IsArray()
+  @ArrayMaxSize(1000)
+  @ValidateNested({ each: true })
+  @Type(() => InstalledAppDto)
+  apps: InstalledAppDto[];
+}

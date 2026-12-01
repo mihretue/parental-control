@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Amharic. Please have a native speaker review before release. -->
+<resources>
+    <string name="app_name">Family Guard</string>
+
+    <string name="pair_title">ይህን ስልክ ያገናኙ</string>
+    <string name="pair_hint">በወላጅ መተግበሪያው የልጁን መገለጫ ከፍተው "ስልክ ጨምር" ይጫኑ። የሚታየውን ባለ 6 አሃዝ ኮድ እዚህ ያስገቡ።</string>
+    <string name="pair_code_hint">000000</string>
+    <string name="pair_button">አገናኝ</string>
+    <string name="pair_wrong_code">ኮዱ የተሳሳተ ወይም ጊዜው ያለፈበት ነው። አዲስ ኮድ ይጠይቁ።</string>
+    <string name="pair_premium_needed">ይህ ልጅ ዕቅዱ የሚፈቅደውን ያህል ስልኮች አሉት።</string>
+    <string name="error_network">ከአገልጋዩ ጋር ግንኙነት የለም። እንደገና ይሞክሩ።</string>
+
+    <string name="setup_title">ጥበቃን ያብሩ</string>
+    <string name="setup_hint">እነዚህን ደረጃዎች ከወላጅ ጋር ያድርጉ። አስፈላጊዎቹ ደረጃዎች የጊዜ ገደብና የድረ-ገጽ ማጣሪያ እንዲሰሩ ያደርጋሉ።</string>
+    <string name="setup_finish">ጥበቃን ጀምር</string>
+    <string name="step_open">ክፈት</string>
+    <string name="step_done">ተጠናቋል</string>
+    <string name="step_required">አስፈላጊ</string>
+    <string name="step_recommended">የሚመከር</string>
+    <string name="step_vpn">የድረ-ገጽ ማጣሪያ</string>
+    <string name="step_vpn_desc">የአዋቂ እና የቁማር ድረ-ገጾችን ያግዳል። ሲጠየቁ የVPN ግንኙነቱን ይፍቀዱ።</string>
+    <string name="step_usage">የአጠቃቀም መዳረሻ</string>
+    <string name="step_usage_desc">በእያንዳንዱ መተግበሪያ የስክሪን ጊዜን ይቆጥራል። ለFamily Guard ያብሩት።</string>
+    <string name="step_overlay">በሌሎች መተግበሪያዎች ላይ አሳይ</string>
+    <string name="step_overlay_desc">"ጊዜው አልቋል" የሚለውን ገጽ በሌሎች መተግበሪያዎች ላይ ያሳያል።</string>
+    <string name="step_admin">የመሣሪያ አስተዳዳሪ</string>
+    <string name="step_admin_desc">ወላጅ ሳያውቅ መተግበሪያው እንዳይወገድ ያደርጋል።</string>
+    <string name="step_notifications">ማሳወቂያዎች</string>
+    <string name="step_notifications_desc">ድረ-ገጽ ሲታገድ እና ጥበቃ ሲበራ ያሳያል።</string>
+    <string name="step_battery">የባትሪ ገደብ የለም</string>
+    <string name="step_battery_desc">Family Guardን ፈልገው "አታሻሽል" ይምረጡ፣ አንድሮይድ እንዳያቆመው።</string>
+    <string name="step_always_on">ሁልጊዜ የበራ VPN</string>
+    <string name="step_always_on_desc">የVPN ቅንብሮችን ከፍተው ከFamily Guard አጠገብ ያለውን ማርሽ ይጫኑና "ሁልጊዜ የበራ VPN"ን ያብሩ።</string>
+    <string name="admin_disable_warning">ይህን ማጥፋት መተግበሪያው እንዲወገድ ያስችላል። ወላጅዎ ይነገራቸዋል።</string>
+
+    <string name="home_greeting">ሰላም %1$s</string>
+    <string name="time_left">ዛሬ %1$s ቀርቷል</string>
+    <string name="time_used">ዛሬ የተጠቀሙት፦ %1$s</string>
+    <string name="no_daily_limit">ዛሬ የዕለት ገደብ የለም</string>
+    <string name="schedule_now">አሁን፦ %1$s</string>
+    <string name="schedule_none">አሁን የሚሰራ መርሐግብር የለም</string>
+    <string name="protection_on">የድረ-ገጽ ጥበቃ በርቷል</string>
+    <string name="protection_off">የድረ-ገጽ ጥበቃ ጠፍቷል። ማዋቀሪያውን ይክፈቱ።</string>
+    <string name="check_setup">ማዋቀሪያውን ፈትሽ</string>
+    <string name="minutes">%1$d ደቂቃ</string>
+    <string name="hours_minutes">%1$d ሰዓት %2$d ደቂቃ</string>
+
+    <string name="ask_more_time">ተጨማሪ ጊዜ ጠይቅ</string>
+    <string name="ask_unblock">እንዲከፈት ጠይቅ</string>
+    <string name="ask_unblock_app">ወላጅዎን %1$s እንዲከፍቱ ይጠይቁ?</string>
+    <string name="send">ላክ</string>
+    <string name="cancel">ተው</string>
+    <string name="request_sent">ተልኳል። ወላጅዎ ማሳወቂያ ይደርሳቸዋል።</string>
+
+    <string name="go_home">ወደ መነሻ ገጽ ሂድ</string>
+    <string name="block_locked_title">ወላጅዎ ይህን ስልክ ቆልፈውታል</string>
+    <string name="block_locked_body">አሁንም መደወል ይችላሉ።</string>
+    <string name="block_schedule_title">የ%1$s ሰዓት</string>
+    <string name="block_schedule_body">ይህ ሰዓት ሲያልቅ መተግበሪያዎች እንደገና ይከፈታሉ።</string>
+    <string name="block_daily_title">የዛሬው ጊዜ አልቋል</string>
+    <string name="block_daily_body">መተግበሪያዎች ነገ ወይም ወላጅዎ ተጨማሪ ጊዜ ሲሰጡ ይከፈታሉ።</string>
+    <string name="block_app_title">%1$s ታግዷል</string>
+    <string name="block_app_body">ወላጅዎ ይህን መተግበሪያ አጥፍተውታል።</string>
+    <string name="block_app_limit_title">የ%1$s ጊዜ አልቋል</string>
+    <string name="block_category_title">የ%1$s መተግበሪያዎች ጊዜ አልቋል</string>
+
+    <string name="channel_status">የጥበቃ ሁኔታ</string>
+    <string name="channel_blocked">የታገዱ ድረ-ገጾች</string>
+    <string name="status_title">ይህ ስልክ በወላጅ ይጠበቃል</string>
+    <string name="status_text">የስክሪን ጊዜ እና የድረ-ገጽ ማጣሪያ በርተዋል።</string>
+    <string name="site_blocked_title">ድረ-ገጹ ታግዷል</string>
+    <string name="site_blocked_text">%1$s በዚህ ስልክ ላይ አይፈቀድም።</string>
+</resources>

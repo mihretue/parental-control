@@ -53,4 +53,10 @@ export class ChildReportsController {
     const ctx = await this.access.child(p.userId, id);
     return this.reports.blockedAttempts(ctx, ctx.child, q.before ? new Date(q.before) : undefined, q.limit);
   }
+
+  @Get(':id/apps')
+  async apps(@CurrentParent() p: ParentPrincipal, @Param('id', ParseUUIDPipe) id: string) {
+    const { child } = await this.access.child(p.userId, id);
+    return this.reports.installedApps(child);
+  }
 }
