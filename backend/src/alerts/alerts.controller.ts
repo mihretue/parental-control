@@ -4,7 +4,7 @@ import { Transform, Type } from 'class-transformer';
 import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { CurrentParent, ParentAuthGuard, ParentPrincipal } from '../auth/guards';
 import { FamilyAccessService } from '../families/family-access.service';
-import { AlertsService } from './alerts.service';
+import { AlertsQueryService } from './alerts-query.service';
 
 class ListAlertsQuery {
   @ApiPropertyOptional() @IsOptional() @IsUUID() childId?: string;
@@ -33,7 +33,7 @@ class MarkReadDto {
 export class AlertsController {
   constructor(
     private readonly access: FamilyAccessService,
-    private readonly alerts: AlertsService,
+    private readonly alerts: AlertsQueryService,
   ) {}
 
   @Get()

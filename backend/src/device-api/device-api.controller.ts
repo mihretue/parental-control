@@ -16,6 +16,9 @@ import {
   UsageReportDto,
 } from './device-api.dto';
 import { DeviceApiService } from './device-api.service';
+import { DeviceConfigService } from './device-config.service';
+import { EventIngestService } from './event-ingest.service';
+import { PairingService } from './pairing.service';
 
 /** API used by the app on the child's phone. Authenticated with the device token from pairing. */
 @ApiTags('device')
@@ -23,6 +26,9 @@ import { DeviceApiService } from './device-api.service';
 export class DeviceApiController {
   constructor(
     private readonly service: DeviceApiService,
+    private readonly pairing: PairingService,
+    private readonly deviceConfig: DeviceConfigService,
+    private readonly ingest: EventIngestService,
     private readonly commands: CommandsService,
     private readonly requests: RequestsService,
     private readonly blocklists: BlocklistsService,
@@ -32,14 +38,14 @@ export class DeviceApiController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   pair(@Body() dto: PairDeviceDto) {
-    return this.service.pair(dto);
+    return this.pairing.pair(dto);
   }
 
   @ApiBearerAuth()
   @UseGuards(DeviceAuthGuard)
   @Get('config')
   config(@CurrentDevice() device: Device) {
-    return this.service.getConfig(device);
+    return this.deviceConfig.forDevice(device);
   }
 
   @ApiBearerAuth()
@@ -55,7 +61,7 @@ export class DeviceApiController {
   @Post('events')
   @HttpCode(200)
   events(@CurrentDevice() device: Device, @Body() dto: EventsBatchDto) {
-    return this.service.ingest(device, dto.events);
+    return this.ingest.ingest(device, dto.events);
   }
 
   @ApiBearerAuth()

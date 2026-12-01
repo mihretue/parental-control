@@ -7,6 +7,8 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminController } from './admin/admin.controller';
 import { AlertsController } from './alerts/alerts.controller';
+import { AlertNotifier } from './alerts/alert-notifier.service';
+import { AlertsQueryService } from './alerts/alerts-query.service';
 import { AlertsService } from './alerts/alerts.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
@@ -16,6 +18,9 @@ import { BillingService } from './billing/billing.service';
 import { ChapaClient } from './billing/chapa.client';
 import { PaymentsService } from './billing/payments.service';
 import { BlocklistsService } from './blocklists/blocklists.service';
+import { ChildReportsController } from './children/child-reports.controller';
+import { ChildReportsService } from './children/child-reports.service';
+import { ChildRulesController } from './children/child-rules.controller';
 import { ChildrenController } from './children/children.controller';
 import { ChildrenService } from './children/children.service';
 import { CommandsService } from './commands/commands.service';
@@ -26,6 +31,9 @@ import { dataSourceOptions } from './database/data-source';
 import { ENTITIES } from './database/entities';
 import { DeviceApiController } from './device-api/device-api.controller';
 import { DeviceApiService } from './device-api/device-api.service';
+import { DeviceConfigService } from './device-api/device-config.service';
+import { EventIngestService } from './device-api/event-ingest.service';
+import { PairingService } from './device-api/pairing.service';
 import { FamiliesController } from './families/families.controller';
 import { FamilyAccessService } from './families/family-access.service';
 import { MembersController } from './families/members.controller';
@@ -62,6 +70,8 @@ class CoreModule {}
     FamiliesController,
     MembersController,
     ChildrenController,
+    ChildReportsController,
+    ChildRulesController,
     AlertsController,
     RequestsController,
     BillingController,
@@ -80,13 +90,19 @@ class CoreModule {}
     CommandsService,
     RulesService,
     AlertsService,
+    AlertsQueryService,
+    AlertNotifier,
     ChildrenService,
+    ChildReportsService,
     RequestsService,
     BlocklistsService,
     BillingService,
     ChapaClient,
     PaymentsService,
     DeviceApiService,
+    DeviceConfigService,
+    EventIngestService,
+    PairingService,
     CleanupService,
   ],
 })

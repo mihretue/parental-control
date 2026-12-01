@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, IsNull, MoreThan, Repository } from 'typeorm';
+import { MoreThan, Repository } from 'typeorm';
 import { entitlementsFor } from '../billing/entitlements';
-import { isInQuietHours } from '../common/time';
 import {
   Alert,
   AlertType,
@@ -11,34 +10,14 @@ import {
   ChildRequest,
   DeviceEvent,
   Family,
-  FamilyMember,
   RequestType,
   TamperKind,
-  User,
-  WebCategory,
 } from '../database/entities';
-import { PushService } from '../notifications/push.service';
 import { DEFAULT_ALERT_CATEGORIES } from '../rules/rules.logic';
 import { RulesService } from '../rules/rules.service';
 import { decideGrouping } from './alert-grouping';
-
-const CATEGORY_LABEL: Record<string, string> = {
-  [WebCategory.Adult]: 'an adult site',
-  [WebCategory.Gambling]: 'a gambling site',
-  [WebCategory.Drugs]: 'a drugs site',
-  [WebCategory.Violence]: 'a violent site',
-  custom: 'a site you blocked',
-};
-
-const TAMPER_LABEL: Record<string, string> = {
-  [TamperKind.VpnOff]: 'turned off web protection',
-  [TamperKind.AppDisabled]: 'disabled the app',
-  [TamperKind.UninstallAttempt]: 'tried to uninstall the app',
-  [TamperKind.PermissionRevoked]: 'removed a permission the app needs',
-};
-
-const time = (d: Date, tz: string) =>
-  new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(d);
+import { AlertNotifier } from './alert-notifier.service';
+import { CATEGORY_LABEL, TAMPER_LABEL, time } from './alert-text';
 
 /**
  * Turns device events into parent alerts. Pushes carry `data` (type, category, child, count)
@@ -48,10 +27,9 @@ const time = (d: Date, tz: string) =>
 export class AlertsService {
   constructor(
     private readonly config: ConfigService,
-    private readonly push: PushService,
     private readonly rules: RulesService,
+    private readonly notifier: AlertNotifier,
     @InjectRepository(Alert) private readonly alerts: Repository<Alert>,
-    @InjectRepository(FamilyMember) private readonly members: Repository<FamilyMember>,
   ) {}
 
   async onBlockedSite(child: Child, family: Family, event: DeviceEvent): Promise<Alert | null> {
@@ -108,7 +86,12 @@ export class AlertsService {
       alert = await this.alerts.save(alert);
     }
     if (decision.push) {
-      await this.notify(family, alert, { type: alert.type, category, childId: child.id, count: String(alert.count) });
+      await this.notifier.notify(family, alert, {
+        type: alert.type,
+        category,
+        childId: child.id,
+        count: String(alert.count),
+      });
     }
     return alert;
   }
@@ -129,7 +112,7 @@ export class AlertsService {
       }),
     );
     // Tamper alerts ignore quiet hours: protection may be off right now.
-    await this.notify(family, alert, { type: alert.type, category: kind, childId: child.id }, true);
+    await this.notifier.notify(family, alert, { type: alert.type, category: kind, childId: child.id }, true);
     return alert;
   }
 
@@ -148,7 +131,7 @@ export class AlertsService {
         data: event.appId ? { appId: event.appId } : {},
       }),
     );
-    await this.notify(family, alert, { type: alert.type, childId: child.id });
+    await this.notifier.notify(family, alert, { type: alert.type, childId: child.id });
     return alert;
   }
 
@@ -168,55 +151,12 @@ export class AlertsService {
         data: { requestId: request.id },
       }),
     );
-    await this.notify(family, alert, {
+    await this.notifier.notify(family, alert, {
       type: alert.type,
       category: request.type,
       childId: child.id,
       requestId: request.id,
     });
     return alert;
-  }
-
-  /** Pushes are held during quiet hours (the alert is still saved) unless `urgent`. */
-  private async notify(family: Family, alert: Alert, data: Record<string, string>, urgent = false) {
-    const members = await this.members.find({ where: { familyId: family.id }, relations: { user: true } });
-    const awake = members
-      .map((m) => m.user as User)
-      .filter((u) => urgent || !isInQuietHours(new Date(), family.timezone, u.quietStart, u.quietEnd));
-    if (!awake.length) return;
-    if (awake.length === members.length) {
-      await this.push.notifyFamily(family.id, {
-        title: alert.title,
-        body: alert.body,
-        data: { ...data, alertId: alert.id },
-      });
-      return;
-    }
-    // Some parents are in quiet hours: send only to the others.
-    for (const user of awake) {
-      await this.push.notifyUser(user.id, {
-        title: alert.title,
-        body: alert.body,
-        data: { ...data, alertId: alert.id },
-      });
-    }
-  }
-
-  async list(familyId: string, opts: { childId?: string; unreadOnly?: boolean; before?: Date; limit: number }) {
-    const qb = this.alerts
-      .createQueryBuilder('a')
-      .where('a.familyId = :familyId', { familyId })
-      .orderBy('a.lastAt', 'DESC')
-      .take(opts.limit);
-    if (opts.childId) qb.andWhere('a.childId = :childId', { childId: opts.childId });
-    if (opts.unreadOnly) qb.andWhere('a.readAt IS NULL');
-    if (opts.before) qb.andWhere('a.lastAt < :before', { before: opts.before });
-    return qb.getMany();
-  }
-
-  async markRead(familyId: string, ids?: string[]) {
-    const where = { familyId, readAt: IsNull(), ...(ids?.length ? { id: In(ids) } : {}) };
-    const res = await this.alerts.update(where, { readAt: new Date() });
-    return { updated: res.affected ?? 0 };
   }
 }

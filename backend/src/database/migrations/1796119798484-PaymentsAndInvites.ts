@@ -16,9 +16,6 @@ export class PaymentsAndInvites1796119798484 implements MigrationInterface {
     );
     await queryRunner.query(`CREATE UNIQUE INDEX "IDX_5978ed60dc6d2e9174852d5ca7" ON "family_invites" ("code") `);
     await queryRunner.query(
-      `ALTER TABLE "child_rules" ALTER COLUMN "alertCategories" SET DEFAULT '["adult","gambling"]'`,
-    );
-    await queryRunner.query(
       `ALTER TABLE "payments" ADD CONSTRAINT "FK_6f2c329ef7b839cbdae96dcbd9c" FOREIGN KEY ("familyId") REFERENCES "families"("id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     );
     await queryRunner.query(
@@ -29,9 +26,6 @@ export class PaymentsAndInvites1796119798484 implements MigrationInterface {
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`ALTER TABLE "family_invites" DROP CONSTRAINT "FK_976c7d781cde9edf3975076e591"`);
     await queryRunner.query(`ALTER TABLE "payments" DROP CONSTRAINT "FK_6f2c329ef7b839cbdae96dcbd9c"`);
-    await queryRunner.query(
-      `ALTER TABLE "child_rules" ALTER COLUMN "alertCategories" SET DEFAULT '["adult", "gambling"]'`,
-    );
     await queryRunner.query(`DROP INDEX "public"."IDX_5978ed60dc6d2e9174852d5ca7"`);
     await queryRunner.query(`DROP TABLE "family_invites"`);
     await queryRunner.query(`DROP INDEX "public"."IDX_a167f4b14bebbe6e781b7d3ca5"`);
